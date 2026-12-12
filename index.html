@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study Tracker</title>
+<title>To-Do++</title>
+<script>try{const t=localStorage.getItem('studytracker.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%92%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:#f3f6fc;--grid:#dfe6f3;--card:#fff;--ink:#1c2740;--mu:#5d6a85;--bd:#1c2740;--hi:#ffd84d;--hit:#1c2740;--a:#3d5afe;--b:#0fa3a3;--bad:#d6264f;--ok:#15803d}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hi:#ffd84d;--hit:#1c2740;--a:#8ea0ff;--b:#35d0c8;--bad:#ff6b8b;--ok:#4ade80}}
+:root{color-scheme:light;--bg:#f3f6fc;--grid:#dfe6f3;--card:#fff;--ink:#1c2740;--mu:#5d6a85;--bd:#1c2740;--hi:#ffd84d;--hit:#1c2740;--a:#3d5afe;--b:#0fa3a3;--bad:#d6264f;--ok:#15803d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hi:#ffd84d;--hit:#1c2740;--a:#8ea0ff;--b:#35d0c8;--bad:#ff6b8b;--ok:#4ade80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hi:#ffd84d;--hit:#1c2740;--a:#8ea0ff;--b:#35d0c8;--bad:#ff6b8b;--ok:#4ade80}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:16px/1.5 'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
 h1,h2,.num{font-family:'Space Grotesk',system-ui,sans-serif}
@@ -19,6 +21,7 @@ h2{font-size:1.15rem;margin:0 0 .8rem}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;padding:18px 0 22px}
 header p{margin:.3rem 0 0;color:var(--mu)}
+.brand{display:inline-block;font:700 1.1rem 'Space Grotesk',system-ui,sans-serif;background:var(--hi);color:var(--hit);border:2px solid var(--hit);border-radius:6px;padding:1px 10px;margin-bottom:8px}
 .card{background:var(--card);border:2px solid var(--bd);border-radius:6px 16px 6px 16px;padding:18px;box-shadow:5px 5px 0 var(--hi);margin-bottom:22px}
 .grid{display:grid;gap:22px;grid-template-columns:1fr 1fr}
 .stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:22px}
@@ -32,6 +35,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offs
 .row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chip{padding:5px 12px;border:2px solid var(--bd);border-radius:99px;background:var(--card);cursor:pointer;font-weight:600}
+.chipw{display:inline-flex;align-items:center;gap:2px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font-weight:600;z-index:10;max-width:90vw;box-shadow:4px 4px 0 var(--hi)}
 .chip[aria-pressed=true]{background:var(--hi);color:var(--hit);border-color:var(--hit)}
 .btn{padding:9px 16px;border:2px solid var(--bd);border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.ghost{background:var(--card);color:var(--ink)}
@@ -61,8 +66,8 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 <body>
 <div class="wrap">
 <header>
-  <div><h1 id="hello"></h1><p id="today"></p></div>
-  <button class="btn ghost sm" id="rename">Change name</button>
+  <div><div class="brand">To-Do++</div><h1 id="hello"></h1><p id="today"></p></div>
+  <div class="inline"><button class="btn ghost sm" id="theme" aria-label="Toggle dark mode">🌙 Dark</button><button class="btn ghost sm" id="rename">Change name</button></div>
 </header>
 
 <section class="stats" id="stats" aria-label="Overall statistics"></section>
@@ -85,7 +90,7 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
         <div><label for="lessons">Lessons completed</label><input type="number" id="lessons" min="0" step="1" placeholder="0"></div>
         <div><label for="problems">Problems solved</label><input type="number" id="problems" min="0" step="1" placeholder="0"></div>
       </div>
-      <button class="btn" type="submit">Save entry</button>
+      <div class="inline"><button class="btn" type="submit" id="saveBtn">Save entry</button><button class="btn ghost" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
       <p class="msg" id="logMsg" role="status"></p>
       <p class="note">With several subjects selected, hours, lessons and problems are split evenly between them in the subject statistics.</p>
     </form>
@@ -141,7 +146,7 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
 <div id="nameBox" hidden>
   <form class="card" id="nameForm">
-    <h2>Welcome to Study Tracker</h2>
+    <h2>Welcome to To-Do++</h2>
     <label for="nameIn">What is your name?</label>
     <input type="text" id="nameIn" maxlength="30" autocomplete="given-name" required>
     <p class="msg" id="nameMsg"></p>
@@ -149,9 +154,11 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
   </form>
 </div>
 
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
 <script>
 const $=s=>document.querySelector(s), KEY='studytracker.v1';
-const DEF={name:'',subjects:['Math','Physics','Programming','English'],logs:[],todos:[]};
+const DEF={name:'',subjects:[],logs:[],todos:[]};
 let S=load(), sel=new Set(), range=14, charts=[];
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');return Object.assign({},DEF,d)}catch(e){return {...DEF}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -161,6 +168,8 @@ const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=()=>iso(new Date());
 function days(n){const a=[];for(let i=n-1;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);a.push(iso(x))}return a}
 function msg(el,t,ok){el.textContent=t;el.className='msg'+(ok?' ok':'')}
+const CHEERS=['🎉 Well done! One task down.','💪 Great job, keep going!','🔥 You are on fire!','🌟 Another win for you!','🚀 Nice progress!','✅ Crushed it!','🏆 Champion move!'];
+let tt;function toast(t,ms=2400){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,ms)}
 
 function header(){
   const h=new Date().getHours(), g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
@@ -168,7 +177,7 @@ function header(){
   $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 }
 function chips(){
-  $('#chips').innerHTML=S.subjects.map(s=>`<button type="button" class="chip" aria-pressed="${sel.has(s)}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+  $('#chips').innerHTML=S.subjects.map(s=>`<span class="chipw"><button type="button" class="chip" aria-pressed="${sel.has(s)}" data-s="${esc(s)}">${esc(s)}</button><button type="button" class="x" data-rs="${esc(s)}" aria-label="Remove subject ${esc(s)}">✕</button></span>`).join('')||'<span class="note">No subjects yet. Add your first one below.</span>';
 }
 function streak(){
   const set=new Set(S.logs.filter(l=>l.study>0).map(l=>l.date));let d=new Date(),n=0;
@@ -188,12 +197,12 @@ function tables(){
   const m=subjectStats(S.logs), ks=Object.keys(m).sort((a,b)=>m[b].h-m[a].h);
   $('#subTable').innerHTML=ks.map(s=>`<tr><td>${esc(s)}</td><td>${fmt(m[s].h)}</td><td>${fmt(m[s].l)}</td><td>${fmt(m[s].p)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Save your first entry to see subject totals.</td></tr>';
   const h=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,10);
-  $('#hist').innerHTML=h.map(l=>`<tr><td>${l.date}</td><td>${l.subjects.map(esc).join(', ')}</td><td>${fmt(l.study)}</td><td>${fmt(l.rest)}</td><td>${l.lessons}</td><td>${l.problems}</td><td><button class="x" data-del="${l.id}" aria-label="Delete entry from ${l.date}">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="note">No entries yet. Fill in the form to log your first day.</td></tr>';
+  $('#hist').innerHTML=h.map(l=>`<tr><td>${l.date}</td><td>${l.subjects.map(esc).join(', ')}</td><td>${fmt(l.study)}</td><td>${fmt(l.rest)}</td><td>${l.lessons}</td><td>${l.problems}</td><td style="white-space:nowrap"><button class="x" style="color:var(--a)" data-edit="${l.id}" aria-label="Edit entry from ${l.date}">✎</button><button class="x" data-del="${l.id}" aria-label="Delete entry from ${l.date}">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="note">No entries yet. Fill in the form to log your first day.</td></tr>';
 }
 function todos(){
   const open=S.todos.filter(t=>!t.done).length;
   $('#todoCount').textContent=S.todos.length?`${open} open, ${S.todos.length-open} done`:'';
-  $('#todoList').innerHTML=S.todos.map(t=>`<li class="${t.done?'done':''}"><label><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label><button class="x" data-tdel="${t.id}" aria-label="Delete task">✕</button></li>`).join('')||'<li class="empty">No tasks yet. Add your first one above.</li>';
+  $('#todoList').innerHTML=S.todos.map(t=>`<li class="${t.done?'done':''}"><label><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label><button class="x" style="color:var(--a)" data-tedit="${t.id}" aria-label="Edit task">✎</button><button class="x" data-tdel="${t.id}" aria-label="Delete task">✕</button></li>`).join('')||'<li class="empty">No tasks yet. Add your first one above.</li>';
 }
 function drawCharts(){
   if(!window.Chart){$('#chartErr').hidden=false;return}
@@ -209,7 +218,7 @@ function drawCharts(){
   charts.push(new Chart($('#c2'),{type:'doughnut',data:{labels:ks,datasets:[{data:ks.map(k=>Math.round(m[k].h*100)/100),backgroundColor:ks.map((k,i)=>pal[i%pal.length]),borderColor:cs.backgroundColor,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},title:{display:true,text:'Study hours by subject'}}}}));
   charts.push(new Chart($('#c3'),{type:'line',data:{labels,datasets:[{label:'Lessons',data:ds.map(d=>sum(d,'lessons')),borderColor:A,backgroundColor:A,tension:.3},{label:'Problems',data:ds.map(d=>sum(d,'problems')),borderColor:B,backgroundColor:B,tension:.3}]},options:{...base,plugins:{legend:{position:'bottom'},title:{display:true,text:'Lessons and problems per day'}}}}));
 }
-function renderAll(){header();chips();stats();tables();todos();drawCharts()}
+function renderAll(){if(editId&&!S.logs.some(l=>l.id===editId))clearForm();header();chips();stats();tables();todos();drawCharts()}
 
 /* name */
 function askName(first){$('#nameBox').hidden=false;$('#nameIn').value=S.name;$('#nameCancel').hidden=first;msg($('#nameMsg'),'');setTimeout(()=>$('#nameIn').focus(),0)}
@@ -218,10 +227,12 @@ $('#nameCancel').onclick=()=>$('#nameBox').hidden=true;
 $('#rename').onclick=()=>askName(false);
 
 /* subjects */
-$('#chips').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;sel.has(s)?sel.delete(s):sel.add(s);chips()};
+$('#chips').onclick=e=>{const r=e.target.closest('[data-rs]');
+  if(r){const s=r.dataset.rs;if(confirm(`Remove "${s}" from your subjects? Past entries keep it.`)){S.subjects=S.subjects.filter(x=>x!==s);sel.delete(s);save();chips();toast(`Subject "${s}" removed`)}return}
+  const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;sel.has(s)?sel.delete(s):sel.add(s);chips()};
 function addSub(){const v=$('#newSub').value.trim().replace(/\s+/g,' ');if(!v)return;
   const ex=S.subjects.find(s=>s.toLowerCase()===v.toLowerCase());
-  if(ex){sel.add(ex);msg($('#logMsg'),`"${ex}" already exists, so it was selected.`,true)}else{S.subjects.push(v);sel.add(v);save()}
+  if(ex){sel.add(ex);toast(`"${ex}" already exists, so it was selected`)}else{S.subjects.push(v);sel.add(v);save();toast(`Subject "${v}" added`)}
   $('#newSub').value='';chips()}
 $('#addSub').onclick=addSub;
 $('#newSub').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addSub()}};
@@ -231,33 +242,47 @@ $('#date').value=today();$('#date').max=today();
 $('#logForm').onsubmit=e=>{e.preventDefault();const m=$('#logMsg');
   const date=$('#date').value,st=+$('#study').value||0,rs=+$('#rest').value||0,ls=+$('#lessons').value||0,pr=+$('#problems').value||0;
   if(!date||date>today())return msg(m,'Choose a date that is today or earlier.');
-  if(!sel.size)return msg(m,'Select at least one subject.');
+  if(!sel.size)return msg(m,S.subjects.length?'Select at least one subject.':'Add a subject first, then select it.');
   if([st,rs,ls,pr].some(v=>v<0))return msg(m,'Values cannot be negative.');
   if(!Number.isInteger(ls)||!Number.isInteger(pr))return msg(m,'Lessons and problems must be whole numbers.');
   if(!(st||rs||ls||pr))return msg(m,'Enter at least one value before saving.');
-  const used=S.logs.filter(l=>l.date===date).reduce((a,l)=>a+l.study+l.rest,0);
+  const used=S.logs.filter(l=>l.date===date&&l.id!==editId).reduce((a,l)=>a+l.study+l.rest,0);
   if(used+st+rs>24)return msg(m,`Study and rest cannot exceed 24 hours in one day. ${fmt(used)} h are already logged for ${date}.`);
-  S.logs.push({id:Date.now(),date,subjects:[...sel],study:st,rest:rs,lessons:ls,problems:pr});save();
-  ['study','rest','lessons','problems'].forEach(i=>$('#'+i).value='');
-  msg(m,'Entry saved.',true);stats();tables();drawCharts()};
-$('#hist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this entry?'))return;S.logs=S.logs.filter(l=>l.id!=b.dataset.del);save();stats();tables();drawCharts()};
+  const rec={date,subjects:[...sel],study:st,rest:rs,lessons:ls,problems:pr};if(editId)Object.assign(S.logs.find(l=>l.id===editId),rec);else S.logs.push({id:Date.now(),...rec});save();const was=editId;
+  clearForm();
+  msg(m,'');toast(was?'Entry updated':'Entry saved');stats();tables();drawCharts()};
+let editId=null;
+function formMode(){$('#h-log').textContent=editId?'Edit entry':'Log a study day';$('#saveBtn').textContent=editId?'Update entry':'Save entry';$('#cancelEdit').hidden=!editId}
+function clearForm(){['study','rest','lessons','problems'].forEach(i=>$('#'+i).value='');editId=null;formMode()}
+$('#cancelEdit').onclick=()=>{clearForm();$('#date').value=today();msg($('#logMsg'),'')};
+$('#hist').onclick=e=>{
+  const ed=e.target.closest('[data-edit]');
+  if(ed){const l=S.logs.find(x=>x.id==ed.dataset.edit);if(!l)return;editId=l.id;
+    $('#date').value=l.date;$('#study').value=l.study||'';$('#rest').value=l.rest||'';$('#lessons').value=l.lessons||'';$('#problems').value=l.problems||'';
+    sel=new Set(l.subjects);l.subjects.forEach(s=>{if(!S.subjects.includes(s))S.subjects.push(s)});save();chips();formMode();msg($('#logMsg'),'');
+    $('#h-log').scrollIntoView({behavior:'smooth'});return}
+  const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this entry?'))return;
+  S.logs=S.logs.filter(l=>l.id!=b.dataset.del);if(editId==b.dataset.del)clearForm();save();stats();tables();drawCharts()};
 
 /* todos */
-$('#todoForm').onsubmit=e=>{e.preventDefault();const t=$('#todoIn').value.trim();if(!t)return;S.todos.push({id:Date.now(),text:t,done:false});$('#todoIn').value='';save();todos()};
-$('#todoList').onclick=e=>{const d=e.target.closest('[data-tdel]');if(d){S.todos=S.todos.filter(t=>t.id!=d.dataset.tdel);save();todos();return}};
-$('#todoList').onchange=e=>{const t=S.todos.find(t=>t.id==e.target.dataset.id);if(t){t.done=e.target.checked;save();todos()}};
+$('#todoForm').onsubmit=e=>{e.preventDefault();const t=$('#todoIn').value.trim();if(!t)return;S.todos.push({id:Date.now(),text:t,done:false});$('#todoIn').value='';save();todos();toast('Task added')};
+$('#todoList').onclick=e=>{const ed=e.target.closest('[data-tedit]');if(ed){const t=S.todos.find(t=>t.id==ed.dataset.tedit),v=t&&prompt('Edit task',t.text);if(v&&v.trim()){t.text=v.trim().slice(0,120);save();todos();toast('Task updated')}return}const d=e.target.closest('[data-tdel]');if(d){S.todos=S.todos.filter(t=>t.id!=d.dataset.tdel);save();todos();return}};
+$('#todoList').onchange=e=>{const t=S.todos.find(t=>t.id==e.target.dataset.id);if(t){t.done=e.target.checked;save();todos();if(t.done){const left=S.todos.some(x=>!x.done);toast(left?CHEERS[Math.floor(Math.random()*CHEERS.length)]:'🏆 All tasks done! You deserve a break.',3200)}}};
 $('#clearDone').onclick=()=>{S.todos=S.todos.filter(t=>!t.done);save();todos()};
 
 /* range */
 $('#range').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;range=+b.dataset.r;document.querySelectorAll('#range .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));drawCharts()};
 
 /* backup */
-$('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`study-tracker-${today()}.json`;a.click();URL.revokeObjectURL(a.href)};
+$('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`to-do-plus-plus-${today()}.json`;a.click();URL.revokeObjectURL(a.href)};
 $('#import').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.logs)||!Array.isArray(d.todos)||!Array.isArray(d.subjects))throw 0;
-  if(!confirm('Replace your current data with this backup?'))return;S=Object.assign({},DEF,d,{name:d.name||S.name});save();sel.clear();renderAll()}catch(x){alert('This file is not a valid Study Tracker backup.')}};r.readAsText(f);e.target.value=''};
+  if(!confirm('Replace your current data with this backup?'))return;S=Object.assign({},DEF,d,{name:d.name||S.name});save();sel.clear();renderAll()}catch(x){alert('This file is not a valid To-Do++ backup.')}};r.readAsText(f);e.target.value=''};
 $('#reset').onclick=()=>{if(confirm('Delete all entries, subjects and tasks? Your name is kept. This cannot be undone.')){S={...DEF,name:S.name};save();sel.clear();renderAll()}};
 
+function setLabel(){const d=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');$('#theme').textContent=d==='dark'?'☀️ Light':'🌙 Dark';return d}
+setLabel();
+$('#theme').onclick=()=>{const n=setLabel()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('studytracker.theme',n)}catch(e){}setLabel();if(S.name)drawCharts()};
 if(!S.name)askName(true);else renderAll();
 </script>
 </body>

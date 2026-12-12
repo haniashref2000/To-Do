@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>To-Do++</title>
-<script>try{const t=localStorage.getItem('studytracker.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('studytracker.theme');if(t)document.documentElement.dataset.theme=t;const c=localStorage.getItem('studytracker.color');if(c)document.documentElement.dataset.color=c}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%92%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
-:root{color-scheme:light;--bg:#f3f6fc;--grid:#dfe6f3;--card:#fff;--ink:#1c2740;--mu:#5d6a85;--bd:#1c2740;--hi:#ffd84d;--hit:#1c2740;--a:#3d5afe;--b:#0fa3a3;--bad:#d6264f;--ok:#15803d}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hi:#ffd84d;--hit:#1c2740;--a:#8ea0ff;--b:#35d0c8;--bad:#ff6b8b;--ok:#4ade80}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hi:#ffd84d;--hit:#1c2740;--a:#8ea0ff;--b:#35d0c8;--bad:#ff6b8b;--ok:#4ade80}
+:root{color-scheme:light;--bg:#f3f6fc;--grid:#dfe6f3;--card:#fff;--ink:#1c2740;--mu:#5d6a85;--bd:#1c2740;--ac:#3d5afe;--bc:#0fa3a3;--hc:#ffd84d;--acd:#8ea0ff;--bcd:#35d0c8;--hi:var(--hc);--hit:#1c2740;--a:var(--ac);--b:var(--bc);--bad:#d6264f;--ok:#15803d;--warn:#a85f00}
+:root[data-color=sunset]{--ac:#e8590c;--bc:#d6336c;--hc:#ffc078;--acd:#ff9d5c;--bcd:#ff7aa8;--bg:#fff5ec;--grid:#f5e0cd}
+:root[data-color=forest]{--ac:#2b8a3e;--bc:#1971c2;--hc:#b2f2bb;--acd:#5fd37a;--bcd:#5aa9f0;--bg:#f0f8f2;--grid:#d8eadc}
+:root[data-color=grape]{--ac:#9c36b5;--bc:#e64980;--hc:#eebefa;--acd:#d58bf0;--bcd:#ff8fb6;--bg:#f9f2fc;--grid:#ebdcf3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hit:#1c2740;--a:var(--acd);--b:var(--bcd);--bad:#ff6b8b;--ok:#4ade80;--warn:#ffb020}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hit:#1c2740;--a:var(--acd);--b:var(--bcd);--bad:#ff6b8b;--ok:#4ade80;--warn:#ffb020}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:16px/1.5 'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
 h1,h2,.num{font-family:'Space Grotesk',system-ui,sans-serif}
@@ -36,6 +39,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offs
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chip{padding:5px 12px;border:2px solid var(--bd);border-radius:99px;background:var(--card);cursor:pointer;font-weight:600}
 .chipw{display:inline-flex;align-items:center;gap:2px}
+.tk{flex:1;min-width:0}
+.due{display:block;margin:2px 0 0 28px;color:var(--mu);font-size:.82rem}.due.bad{color:var(--bad);font-weight:600}.due.warn{color:var(--warn);font-weight:600}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font-weight:600;z-index:10;max-width:90vw;box-shadow:4px 4px 0 var(--hi)}
 .chip[aria-pressed=true]{background:var(--hi);color:var(--hit);border-color:var(--hit)}
 .btn{padding:9px 16px;border:2px solid var(--bd);border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
@@ -67,7 +72,7 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 <div class="wrap">
 <header>
   <div><div class="brand">To-Do++</div><h1 id="hello"></h1><p id="today"></p></div>
-  <div class="inline"><button class="btn ghost sm" id="theme" aria-label="Toggle dark mode">🌙 Dark</button><button class="btn ghost sm" id="rename">Change name</button></div>
+  <div class="inline" style="flex-wrap:wrap"><button class="btn ghost sm" id="color" aria-label="Change color theme">🎨 Indigo</button><button class="btn ghost sm" id="theme" aria-label="Toggle dark mode">🌙 Dark</button><button class="btn ghost sm" id="rename">Change name</button></div>
 </header>
 
 <section class="stats" id="stats" aria-label="Overall statistics"></section>
@@ -98,10 +103,11 @@ footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
   <section class="card" aria-labelledby="h-todo">
     <h2 id="h-todo">To-do list</h2>
-    <form class="inline" id="todoForm">
-      <input type="text" id="todoIn" maxlength="120" placeholder="What do you need to do?" aria-label="New task">
+    <form class="inline" id="todoForm" style="flex-wrap:wrap">
+      <input type="text" id="todoIn" style="flex:2 1 160px" maxlength="120" placeholder="What do you need to do?" aria-label="New task"><input type="date" id="todoDue" style="flex:1 1 140px" aria-label="Deadline (optional)">
       <button class="btn" type="submit">Add task</button>
     </form>
+    <p class="note">The date field is an optional deadline.</p>
     <p class="note" id="todoCount"></p>
     <ul id="todoList"></ul>
     <button class="btn ghost sm" id="clearDone" style="margin-top:12px">Clear completed</button>
@@ -199,10 +205,14 @@ function tables(){
   const h=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,10);
   $('#hist').innerHTML=h.map(l=>`<tr><td>${l.date}</td><td>${l.subjects.map(esc).join(', ')}</td><td>${fmt(l.study)}</td><td>${fmt(l.rest)}</td><td>${l.lessons}</td><td>${l.problems}</td><td style="white-space:nowrap"><button class="x" style="color:var(--a)" data-edit="${l.id}" aria-label="Edit entry from ${l.date}">✎</button><button class="x" data-del="${l.id}" aria-label="Delete entry from ${l.date}">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="note">No entries yet. Fill in the form to log your first day.</td></tr>';
 }
+function sorted(){return [...S.todos].sort((a,b)=>(a.done-b.done)||((a.due||'9')>(b.due||'9')?1:(a.due||'9')<(b.due||'9')?-1:0)||a.id-b.id)}
+function dueInfo(t){if(!t.due)return '';const d=Math.round((new Date(t.due+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);let txt,cls='';
+  if(t.done)txt='Was due '+t.due;else if(d<0){txt=`Overdue by ${-d} day${d===-1?'':'s'}`;cls='bad'}else if(d===0){txt='Due today';cls='warn'}else if(d===1){txt='Due tomorrow';cls='warn'}else txt=`Due in ${d} days (${t.due})`;
+  return `<small class="due ${cls}">⏰ ${txt}</small>`}
 function todos(){
   const open=S.todos.filter(t=>!t.done).length;
-  $('#todoCount').textContent=S.todos.length?`${open} open, ${S.todos.length-open} done`:'';
-  $('#todoList').innerHTML=S.todos.map(t=>`<li class="${t.done?'done':''}"><label><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label><button class="x" style="color:var(--a)" data-tedit="${t.id}" aria-label="Edit task">✎</button><button class="x" data-tdel="${t.id}" aria-label="Delete task">✕</button></li>`).join('')||'<li class="empty">No tasks yet. Add your first one above.</li>';
+  const od=S.todos.filter(t=>!t.done&&t.due&&t.due<today()).length;$('#todoCount').textContent=S.todos.length?`${open} open, ${S.todos.length-open} done${od?`, ${od} overdue`:''}`:'';
+  $('#todoList').innerHTML=sorted().map(t=>`<li class="${t.done?'done':''}"><div class="tk"><label><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label>${dueInfo(t)}</div><button class="x" style="color:var(--a)" data-tedit="${t.id}" aria-label="Edit task">✎</button><button class="x" data-tdel="${t.id}" aria-label="Delete task">✕</button></li>`).join('')||'<li class="empty">No tasks yet. Add your first one above.</li>';
 }
 function drawCharts(){
   if(!window.Chart){$('#chartErr').hidden=false;return}
@@ -265,8 +275,11 @@ $('#hist').onclick=e=>{
   S.logs=S.logs.filter(l=>l.id!=b.dataset.del);if(editId==b.dataset.del)clearForm();save();stats();tables();drawCharts()};
 
 /* todos */
-$('#todoForm').onsubmit=e=>{e.preventDefault();const t=$('#todoIn').value.trim();if(!t)return;S.todos.push({id:Date.now(),text:t,done:false});$('#todoIn').value='';save();todos();toast('Task added')};
-$('#todoList').onclick=e=>{const ed=e.target.closest('[data-tedit]');if(ed){const t=S.todos.find(t=>t.id==ed.dataset.tedit),v=t&&prompt('Edit task',t.text);if(v&&v.trim()){t.text=v.trim().slice(0,120);save();todos();toast('Task updated')}return}const d=e.target.closest('[data-tdel]');if(d){S.todos=S.todos.filter(t=>t.id!=d.dataset.tdel);save();todos();return}};
+$('#todoForm').onsubmit=e=>{e.preventDefault();const t=$('#todoIn').value.trim();if(!t)return;const due=$('#todoDue').value;if(due&&due<today())return toast('The deadline cannot be in the past');S.todos.push({id:Date.now(),text:t,done:false,due});$('#todoIn').value='';$('#todoDue').value='';save();todos();toast('Task added')};
+$('#todoList').onclick=e=>{const ed=e.target.closest('[data-tedit]');if(ed){const t=S.todos.find(t=>t.id==ed.dataset.tedit),v=t&&prompt('Edit task',t.text);if(v&&v.trim()){
+    const dv=prompt('Deadline as YYYY-MM-DD (leave empty for none)',t.due||'');let due=t.due||'';
+    if(dv!==null){const x=dv.trim();if(!x)due='';else if(x===t.due)due=x;else if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(new Date(x))&&x>=today())due=x;else{toast('Invalid deadline: use YYYY-MM-DD, today or later',3200);return}}
+    t.text=v.trim().slice(0,120);t.due=due;save();todos();toast('Task updated')}return}const d=e.target.closest('[data-tdel]');if(d){S.todos=S.todos.filter(t=>t.id!=d.dataset.tdel);save();todos();return}};
 $('#todoList').onchange=e=>{const t=S.todos.find(t=>t.id==e.target.dataset.id);if(t){t.done=e.target.checked;save();todos();if(t.done){const left=S.todos.some(x=>!x.done);toast(left?CHEERS[Math.floor(Math.random()*CHEERS.length)]:'🏆 All tasks done! You deserve a break.',3200)}}};
 $('#clearDone').onclick=()=>{S.todos=S.todos.filter(t=>!t.done);save();todos()};
 
@@ -283,6 +296,12 @@ $('#reset').onclick=()=>{if(confirm('Delete all entries, subjects and tasks? You
 function setLabel(){const d=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');$('#theme').textContent=d==='dark'?'☀️ Light':'🌙 Dark';return d}
 setLabel();
 $('#theme').onclick=()=>{const n=setLabel()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('studytracker.theme',n)}catch(e){}setLabel();if(S.name)drawCharts()};
+const COLORS=[['indigo','Indigo'],['sunset','Sunset'],['forest','Forest'],['grape','Grape']];
+function colorLabel(){const c=document.documentElement.dataset.color||'indigo';const i=Math.max(0,COLORS.findIndex(x=>x[0]===c));$('#color').textContent='🎨 '+COLORS[i][1];return i}
+colorLabel();
+$('#color').onclick=()=>{const n=COLORS[(colorLabel()+1)%COLORS.length][0];document.documentElement.dataset.color=n;try{localStorage.setItem('studytracker.color',n)}catch(e){}colorLabel();if(S.name)drawCharts()};
+$('#todoDue').min=today();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.name){todos();$('#todoDue').min=today()}});
 if(!S.name)askName(true);else renderAll();
 </script>
 </body>

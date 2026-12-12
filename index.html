@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%92%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fc;--grid:#dfe6f3;--card:#fff;--ink:#1c2740;--mu:#5d6a85;--bd:#1c2740;--hi:#ffd84d;--hit:#1c2740;--a:#3d5afe;--b:#0fa3a3;--bad:#d6264f;--ok:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1424;--grid:#1a233b;--card:#151d33;--ink:#e9eefc;--mu:#9aa7c4;--bd:#8fa0cf;--hi:#ffd84d;--hit:#1c2740;--a:#8ea0ff;--b:#35d0c8;--bad:#ff6b8b;--ok:#4ade80}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,.num{font-family:'Space Grotesk',system-ui,sans-serif}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:0;line-height:1.15}
+h2{font-size:1.15rem;margin:0 0 .8rem}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;padding:18px 0 22px}
+header p{margin:.3rem 0 0;color:var(--mu)}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:6px 16px 6px 16px;padding:18px;box-shadow:5px 5px 0 var(--hi);margin-bottom:22px}
+.grid{display:grid;gap:22px;grid-template-columns:1fr 1fr}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:22px}
+.stat{background:var(--card);border:2px solid var(--bd);border-radius:6px;padding:12px 14px}
+.stat .num{font-size:1.9rem;font-weight:700;line-height:1.1}
+.stat span{color:var(--mu);font-size:.9rem}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 4px}
+input,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date]{width:100%;padding:9px 10px;border:2px solid var(--bd);border-radius:6px;background:var(--card)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{padding:5px 12px;border:2px solid var(--bd);border-radius:99px;background:var(--card);cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--hi);color:var(--hit);border-color:var(--hit)}
+.btn{padding:9px 16px;border:2px solid var(--bd);border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.sm{padding:5px 10px;font-size:.88rem}
+.inline{display:flex;gap:8px}
+.msg{min-height:1.4em;margin:8px 0 0;font-weight:600;color:var(--bad)}.msg.ok{color:var(--ok)}
+.note{color:var(--mu);font-size:.85rem;margin:6px 0 0}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--mu)}
+li label{display:flex;gap:10px;align-items:center;margin:0;font-weight:400;flex:1;cursor:pointer}
+li.done span{text-decoration:line-through;color:var(--mu)}
+.x{border:0;background:none;color:var(--bad);cursor:pointer;font-size:1.1rem}
+.empty{color:var(--mu);justify-content:flex-start}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.tabs .chip{padding:3px 12px}
+.ch{position:relative;height:260px}
+.charts{display:grid;gap:22px;grid-template-columns:1fr 1fr}.charts .wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--grid)}th{border-bottom:2px solid var(--bd)}
+.scroll{overflow-x:auto}
+footer{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#nameBox{position:fixed;inset:0;background:rgba(10,15,30,.75);display:grid;place-items:center;padding:16px;z-index:9}
+#nameBox .card{max-width:420px;width:100%;margin:0}
+@media(max-width:760px){.grid,.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1 id="hello"></h1><p id="today"></p></div>
+  <button class="btn ghost sm" id="rename">Change name</button>
+</header>
+
+<section class="stats" id="stats" aria-label="Overall statistics"></section>
+
+<div class="grid">
+  <section class="card" aria-labelledby="h-log">
+    <h2 id="h-log">Log a study day</h2>
+    <form id="logForm" novalidate>
+      <label for="date">Date</label>
+      <input type="date" id="date" style="margin-bottom:12px">
+      <label id="subLbl">Subjects (pick one or more)</label>
+      <div class="chips" id="chips" role="group" aria-labelledby="subLbl"></div>
+      <div class="inline" style="margin-bottom:12px">
+        <input type="text" id="newSub" maxlength="24" placeholder="Add a subject" aria-label="New subject name">
+        <button type="button" class="btn ghost sm" id="addSub">Add subject</button>
+      </div>
+      <div class="row">
+        <div><label for="study">Study hours</label><input type="number" id="study" min="0" max="24" step="0.25" placeholder="0"></div>
+        <div><label for="rest">Rest hours</label><input type="number" id="rest" min="0" max="24" step="0.25" placeholder="0"></div>
+        <div><label for="lessons">Lessons completed</label><input type="number" id="lessons" min="0" step="1" placeholder="0"></div>
+        <div><label for="problems">Problems solved</label><input type="number" id="problems" min="0" step="1" placeholder="0"></div>
+      </div>
+      <button class="btn" type="submit">Save entry</button>
+      <p class="msg" id="logMsg" role="status"></p>
+      <p class="note">With several subjects selected, hours, lessons and problems are split evenly between them in the subject statistics.</p>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="h-todo">
+    <h2 id="h-todo">To-do list</h2>
+    <form class="inline" id="todoForm">
+      <input type="text" id="todoIn" maxlength="120" placeholder="What do you need to do?" aria-label="New task">
+      <button class="btn" type="submit">Add task</button>
+    </form>
+    <p class="note" id="todoCount"></p>
+    <ul id="todoList"></ul>
+    <button class="btn ghost sm" id="clearDone" style="margin-top:12px">Clear completed</button>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="h-ch">
+  <h2 id="h-ch">Progress</h2>
+  <div class="tabs" id="range" role="group" aria-label="Time range">
+    <button class="chip" data-r="7" aria-pressed="false">7 days</button>
+    <button class="chip" data-r="14" aria-pressed="true">14 days</button>
+    <button class="chip" data-r="30" aria-pressed="false">30 days</button>
+  </div>
+  <p class="msg" id="chartErr" hidden>Charts could not load. Check your internet connection and refresh the page.</p>
+  <div class="charts">
+    <div class="wide"><div class="ch"><canvas id="c1" role="img" aria-label="Daily study and rest hours"></canvas></div></div>
+    <div><div class="ch"><canvas id="c2" role="img" aria-label="Study hours by subject"></canvas></div><p class="note" id="c2e"></p></div>
+    <div><div class="ch"><canvas id="c3" role="img" aria-label="Lessons and problems per day"></canvas></div></div>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card" aria-labelledby="h-sub">
+    <h2 id="h-sub">Subjects, all time</h2>
+    <div class="scroll"><table><thead><tr><th>Subject</th><th>Study h</th><th>Lessons</th><th>Problems</th></tr></thead><tbody id="subTable"></tbody></table></div>
+  </section>
+  <section class="card" aria-labelledby="h-his">
+    <h2 id="h-his">Recent entries</h2>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Subjects</th><th>Study</th><th>Rest</th><th>L</th><th>P</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+    <p class="note">L = lessons, P = problems. Showing the latest 10 entries.</p>
+  </section>
+</div>
+
+<footer>
+  <button class="btn ghost sm" id="export">Export backup</button>
+  <button class="btn ghost sm" id="import">Import backup</button>
+  <button class="btn ghost sm" id="reset">Delete all data</button>
+  <input type="file" id="file" accept="application/json" hidden>
+</footer>
+<p class="note" style="text-align:center;margin-top:14px">Your data stays in this browser on this device. Use Export backup to move it elsewhere.</p>
+</div>
+
+<div id="nameBox" hidden>
+  <form class="card" id="nameForm">
+    <h2>Welcome to Study Tracker</h2>
+    <label for="nameIn">What is your name?</label>
+    <input type="text" id="nameIn" maxlength="30" autocomplete="given-name" required>
+    <p class="msg" id="nameMsg"></p>
+    <div class="inline"><button class="btn" type="submit">Start tracking</button><button class="btn ghost" type="button" id="nameCancel" hidden>Cancel</button></div>
+  </form>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), KEY='studytracker.v1';
+const DEF={name:'',subjects:['Math','Physics','Programming','English'],logs:[],todos:[]};
+let S=load(), sel=new Set(), range=14, charts=[];
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');return Object.assign({},DEF,d)}catch(e){return {...DEF}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const fmt=n=>String(Math.round(n*10)/10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+function days(n){const a=[];for(let i=n-1;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);a.push(iso(x))}return a}
+function msg(el,t,ok){el.textContent=t;el.className='msg'+(ok?' ok':'')}
+
+function header(){
+  const h=new Date().getHours(), g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  $('#hello').textContent=`${g}, ${S.name}`;
+  $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function chips(){
+  $('#chips').innerHTML=S.subjects.map(s=>`<button type="button" class="chip" aria-pressed="${sel.has(s)}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+}
+function streak(){
+  const set=new Set(S.logs.filter(l=>l.study>0).map(l=>l.date));let d=new Date(),n=0;
+  if(!set.has(iso(d)))d.setDate(d.getDate()-1);
+  while(set.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n;
+}
+function stats(){
+  const T=S.logs.reduce((a,l)=>(a.s+=l.study,a.r+=l.rest,a.l+=l.lessons,a.p+=l.problems,a),{s:0,r:0,l:0,p:0});
+  const act=new Set(S.logs.filter(l=>l.study>0).map(l=>l.date)).size;
+  const c=[['Study hours',fmt(T.s)],['Rest hours',fmt(T.r)],['Lessons completed',T.l],['Problems solved',T.p],['Day streak',streak()],['Average study per active day',act?fmt(T.s/act)+' h':'0 h']];
+  $('#stats').innerHTML=c.map(([k,v])=>`<div class="stat"><div class="num">${v}</div><span>${k}</span></div>`).join('');
+}
+function subjectStats(logs){
+  const m={};logs.forEach(l=>{const k=l.subjects.length;l.subjects.forEach(s=>{const o=m[s]||(m[s]={h:0,l:0,p:0});o.h+=l.study/k;o.l+=l.lessons/k;o.p+=l.problems/k})});return m;
+}
+function tables(){
+  const m=subjectStats(S.logs), ks=Object.keys(m).sort((a,b)=>m[b].h-m[a].h);
+  $('#subTable').innerHTML=ks.map(s=>`<tr><td>${esc(s)}</td><td>${fmt(m[s].h)}</td><td>${fmt(m[s].l)}</td><td>${fmt(m[s].p)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">Save your first entry to see subject totals.</td></tr>';
+  const h=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,10);
+  $('#hist').innerHTML=h.map(l=>`<tr><td>${l.date}</td><td>${l.subjects.map(esc).join(', ')}</td><td>${fmt(l.study)}</td><td>${fmt(l.rest)}</td><td>${l.lessons}</td><td>${l.problems}</td><td><button class="x" data-del="${l.id}" aria-label="Delete entry from ${l.date}">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="note">No entries yet. Fill in the form to log your first day.</td></tr>';
+}
+function todos(){
+  const open=S.todos.filter(t=>!t.done).length;
+  $('#todoCount').textContent=S.todos.length?`${open} open, ${S.todos.length-open} done`:'';
+  $('#todoList').innerHTML=S.todos.map(t=>`<li class="${t.done?'done':''}"><label><input type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label><button class="x" data-tdel="${t.id}" aria-label="Delete task">✕</button></li>`).join('')||'<li class="empty">No tasks yet. Add your first one above.</li>';
+}
+function drawCharts(){
+  if(!window.Chart){$('#chartErr').hidden=false;return}
+  charts.forEach(c=>c.destroy());charts=[];
+  const cs=getComputedStyle(document.body), ink=cs.color, A=cs.getPropertyValue('--a').trim(), B=cs.getPropertyValue('--b').trim(), gr='rgba(128,140,170,.25)';
+  Chart.defaults.color=ink;Chart.defaults.font.family="'Source Sans 3',system-ui,sans-serif";
+  const ds=days(range), labels=ds.map(d=>d.slice(5)), sum=(d,k)=>S.logs.filter(l=>l.date===d).reduce((a,l)=>a+l[k],0);
+  const sc={x:{grid:{color:gr}},y:{beginAtZero:true,grid:{color:gr}}}, base={responsive:true,maintainAspectRatio:false,scales:sc,plugins:{legend:{position:'bottom'}}};
+  charts.push(new Chart($('#c1'),{type:'bar',data:{labels,datasets:[{label:'Study (h)',data:ds.map(d=>sum(d,'study')),backgroundColor:A},{label:'Rest (h)',data:ds.map(d=>sum(d,'rest')),backgroundColor:B}]},options:{...base,plugins:{legend:{position:'bottom'},title:{display:true,text:'Study and rest hours per day'}}}}));
+  const m=subjectStats(S.logs.filter(l=>ds.includes(l.date))), ks=Object.keys(m).filter(k=>m[k].h>0);
+  $('#c2e').textContent=ks.length?'':'No study hours in this period yet.';
+  const pal=[A,B,'#ffb020','#e0457b','#7c4dff','#2eb872','#ff7a45','#4aa8ff'];
+  charts.push(new Chart($('#c2'),{type:'doughnut',data:{labels:ks,datasets:[{data:ks.map(k=>Math.round(m[k].h*100)/100),backgroundColor:ks.map((k,i)=>pal[i%pal.length]),borderColor:cs.backgroundColor,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},title:{display:true,text:'Study hours by subject'}}}}));
+  charts.push(new Chart($('#c3'),{type:'line',data:{labels,datasets:[{label:'Lessons',data:ds.map(d=>sum(d,'lessons')),borderColor:A,backgroundColor:A,tension:.3},{label:'Problems',data:ds.map(d=>sum(d,'problems')),borderColor:B,backgroundColor:B,tension:.3}]},options:{...base,plugins:{legend:{position:'bottom'},title:{display:true,text:'Lessons and problems per day'}}}}));
+}
+function renderAll(){header();chips();stats();tables();todos();drawCharts()}
+
+/* name */
+function askName(first){$('#nameBox').hidden=false;$('#nameIn').value=S.name;$('#nameCancel').hidden=first;msg($('#nameMsg'),'');setTimeout(()=>$('#nameIn').focus(),0)}
+$('#nameForm').onsubmit=e=>{e.preventDefault();const n=$('#nameIn').value.trim();if(!n)return msg($('#nameMsg'),'Please type your name to continue.');S.name=n;save();$('#nameBox').hidden=true;renderAll()};
+$('#nameCancel').onclick=()=>$('#nameBox').hidden=true;
+$('#rename').onclick=()=>askName(false);
+
+/* subjects */
+$('#chips').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;sel.has(s)?sel.delete(s):sel.add(s);chips()};
+function addSub(){const v=$('#newSub').value.trim().replace(/\s+/g,' ');if(!v)return;
+  const ex=S.subjects.find(s=>s.toLowerCase()===v.toLowerCase());
+  if(ex){sel.add(ex);msg($('#logMsg'),`"${ex}" already exists, so it was selected.`,true)}else{S.subjects.push(v);sel.add(v);save()}
+  $('#newSub').value='';chips()}
+$('#addSub').onclick=addSub;
+$('#newSub').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addSub()}};
+
+/* log */
+$('#date').value=today();$('#date').max=today();
+$('#logForm').onsubmit=e=>{e.preventDefault();const m=$('#logMsg');
+  const date=$('#date').value,st=+$('#study').value||0,rs=+$('#rest').value||0,ls=+$('#lessons').value||0,pr=+$('#problems').value||0;
+  if(!date||date>today())return msg(m,'Choose a date that is today or earlier.');
+  if(!sel.size)return msg(m,'Select at least one subject.');
+  if([st,rs,ls,pr].some(v=>v<0))return msg(m,'Values cannot be negative.');
+  if(!Number.isInteger(ls)||!Number.isInteger(pr))return msg(m,'Lessons and problems must be whole numbers.');
+  if(!(st||rs||ls||pr))return msg(m,'Enter at least one value before saving.');
+  const used=S.logs.filter(l=>l.date===date).reduce((a,l)=>a+l.study+l.rest,0);
+  if(used+st+rs>24)return msg(m,`Study and rest cannot exceed 24 hours in one day. ${fmt(used)} h are already logged for ${date}.`);
+  S.logs.push({id:Date.now(),date,subjects:[...sel],study:st,rest:rs,lessons:ls,problems:pr});save();
+  ['study','rest','lessons','problems'].forEach(i=>$('#'+i).value='');
+  msg(m,'Entry saved.',true);stats();tables();drawCharts()};
+$('#hist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('Delete this entry?'))return;S.logs=S.logs.filter(l=>l.id!=b.dataset.del);save();stats();tables();drawCharts()};
+
+/* todos */
+$('#todoForm').onsubmit=e=>{e.preventDefault();const t=$('#todoIn').value.trim();if(!t)return;S.todos.push({id:Date.now(),text:t,done:false});$('#todoIn').value='';save();todos()};
+$('#todoList').onclick=e=>{const d=e.target.closest('[data-tdel]');if(d){S.todos=S.todos.filter(t=>t.id!=d.dataset.tdel);save();todos();return}};
+$('#todoList').onchange=e=>{const t=S.todos.find(t=>t.id==e.target.dataset.id);if(t){t.done=e.target.checked;save();todos()}};
+$('#clearDone').onclick=()=>{S.todos=S.todos.filter(t=>!t.done);save();todos()};
+
+/* range */
+$('#range').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;range=+b.dataset.r;document.querySelectorAll('#range .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));drawCharts()};
+
+/* backup */
+$('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`study-tracker-${today()}.json`;a.click();URL.revokeObjectURL(a.href)};
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.logs)||!Array.isArray(d.todos)||!Array.isArray(d.subjects))throw 0;
+  if(!confirm('Replace your current data with this backup?'))return;S=Object.assign({},DEF,d,{name:d.name||S.name});save();sel.clear();renderAll()}catch(x){alert('This file is not a valid Study Tracker backup.')}};r.readAsText(f);e.target.value=''};
+$('#reset').onclick=()=>{if(confirm('Delete all entries, subjects and tasks? Your name is kept. This cannot be undone.')){S={...DEF,name:S.name};save();sel.clear();renderAll()}};
+
+if(!S.name)askName(true);else renderAll();
+</script>
+</body>
+</html>
